@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import ThemeToggle from './ThemeToggle.jsx';
 
-export default function InteractiveDemoSandbox({ onBackToLanding, onOpenDownload }) {
+export default function InteractiveDemoSandbox({ onBackToLanding, onOpenDownload, theme, onToggleTheme }) {
   const [engineFilter, setEngineFilter] = useState('all');
   const [viewMode, setViewMode] = useState('grid');
   const [searchQuery, setSearchQuery] = useState('');
@@ -237,7 +237,7 @@ export default function InteractiveDemoSandbox({ onBackToLanding, onOpenDownload
         </div>
 
         <div className="flex items-center space-x-3 shrink-0 ml-auto">
-          <ThemeToggle />
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           <button
             onClick={() => setShowSteerModal(true)}
             className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-gold-500/10 text-gold-500 border border-gold-500/30 hover:bg-gold-500/20 text-xs font-bold transition"

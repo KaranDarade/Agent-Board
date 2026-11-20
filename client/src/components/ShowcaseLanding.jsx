@@ -44,7 +44,9 @@ export default function ShowcaseLanding({
   onOpenAuth,
   onOpenProfile,
   onSignOut,
-  openDesktopModalInitially = false
+  openDesktopModalInitially = false,
+  theme,
+  onToggleTheme
 }) {
   const [activeTab, setActiveTab] = useState('overview');
   const [downloading, setDownloading] = useState(false);
@@ -216,7 +218,7 @@ export default function ShowcaseLanding({
 
           {/* Right Action Toolbar */}
           <div className="flex items-center space-x-2 sm:space-x-2.5 shrink-0 ml-auto">
-            <ThemeToggle />
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
 
             <a
               href="https://github.com/KaranDarade/Agent-Board"

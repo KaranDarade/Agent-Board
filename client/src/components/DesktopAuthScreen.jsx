@@ -44,7 +44,7 @@ function GoogleIcon({ className = "w-4 h-4" }) {
   );
 }
 
-export default function DesktopAuthScreen({ onAuthSuccess }) {
+export default function DesktopAuthScreen({ onAuthSuccess, theme, onToggleTheme }) {
   const [tab, setTab] = useState('signin'); // 'signin' | 'signup' | 'forgot'
   const [forgotStep, setForgotStep] = useState(1); // 1: Email, 2: OTP, 3: New Password
 
@@ -313,7 +313,7 @@ export default function DesktopAuthScreen({ onAuthSuccess }) {
               {engineHealth ? 'Local Daemon Active (3001)' : 'Daemon Disconnected'}
             </span>
           </div>
-          <ThemeToggle />
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
         </div>
       </header>
 

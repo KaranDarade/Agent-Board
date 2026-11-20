@@ -496,6 +496,8 @@ export default function App() {
     return (
       <DesktopAuthScreen 
         onAuthSuccess={handleAuthSuccess}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
     );
   }
@@ -522,6 +524,8 @@ export default function App() {
           }}
           onOpenProfile={() => setUserProfileModalOpen(true)}
           onSignOut={handleSignOut}
+          theme={theme}
+          onToggleTheme={toggleTheme}
         />
         {isDownloadOpen && (
           <DownloadAppModal
@@ -557,6 +561,8 @@ export default function App() {
         <InteractiveDemoSandbox
           onBackToLanding={() => setCurrentView('showcase')}
           onOpenDownload={() => setIsDownloadOpen(true)}
+          theme={theme}
+          onToggleTheme={toggleTheme}
         />
         {isDownloadOpen && (
           <DownloadAppModal
