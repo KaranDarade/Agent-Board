@@ -1,9 +1,12 @@
 name: Supabase Keep-Alive
 
 on:
-  schedule:
-    # Runs once daily at 06:00 UTC (11:30 AM IST)
-    - cron: '0 6 * * *'
+  # Daily schedule paused to stop failing runs until repository secrets
+  # (SUPABASE_URL, SUPABASE_ANON_KEY) are configured and the Supabase project is active.
+  # Uncomment the schedule block below once configured:
+  # schedule:
+  #   # Runs once daily at 06:00 UTC (11:30 AM IST)
+  #   - cron: '0 6 * * *'
   workflow_dispatch: # Allows manual trigger from GitHub Actions UI
 
 concurrency:
@@ -23,7 +26,7 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
-            echo "::error::Required secrets missing. Please add SUPABASE_URL and SUPABASE_ANON_KEY to Repository Secrets."
+            echo "::error::Required secrets missing. Please add SUPABASE_URL and SUPABASE_ANON_KEY under Settings -> Secrets and variables -> Actions."
             exit 1
           fi
 
@@ -32,18 +35,22 @@ jobs:
           ENDPOINT="${CLEAN_URL}/rest/v1/fleet_sessions?select=id&limit=1"
 
           echo "Initiating minimal read query to Supabase PostgREST endpoint..."
-          
+
           # Perform lightweight read (limit 1 row, id column only)
           HTTP_RESPONSE=$(curl -sS -o /tmp/supabase_response.json -w "%{http_code}" \
             -X GET "$ENDPOINT" \
             -H "apikey: ${SUPABASE_ANON_KEY}" \
             -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
-            -H "Accept: application/json")
+            -H "Accept: application/json" || true)
+          HTTP_RESPONSE="${HTTP_RESPONSE:-000}"
 
-          if [ "$HTTP_RESPONSE" -eq 200 ]; then
+          if [ "$HTTP_RESPONSE" = "200" ]; then
             RECORD_COUNT=$(jq '. | length' /tmp/supabase_response.json 2>/dev/null || echo "1")
             echo "✅ Supabase keep-alive succeeded (HTTP 200 OK)."
             echo "Read query completed: $RECORD_COUNT record(s) inspected without data mutations."
+          elif [ "$HTTP_RESPONSE" = "000" ]; then
+            echo "::error::Could not reach Supabase host. Check whether the project is paused or deleted in the Supabase Dashboard."
+            exit 1
           else
             echo "::error::Supabase keep-alive failed with HTTP status: $HTTP_RESPONSE"
             if [ -f /tmp/supabase_response.json ]; then
